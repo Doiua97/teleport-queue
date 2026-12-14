@@ -323,7 +323,7 @@
             && e.items?.getItemById && e.heroEquipment?.getHItems && e.heroEquipment.sendUseRequest
             && e.items.getFetchPackageController && !Object.keys(e.items.getFetchPackageController()).length
             && win.API?.addCallbackToEvent && win.API.Templates?.get && win.jQuery?.fn?.pointerDraggable
-            && win.jQuery.fn.pointerDroppable && win.jQuery.fn.addScrollBar);
+            && win.jQuery.fn.pointerDroppable);
     }
 
     class App {
@@ -607,6 +607,10 @@
             return { control, input };
         }
         scrollBar(scroll) {
+            if (typeof scroll.addScrollBar !== 'function') {
+                scroll.addClass('tp-native-scroll');
+                return;
+            }
             scroll.addScrollBar({ track: true });
             this.clean.push(() => {
                 scroll.find('.handle').pointerDraggable('cancel').pointerDraggable('destroy');
@@ -614,24 +618,46 @@
             });
         }
         updateScroll() {
-            this.scroll?.trigger('update');
-            this.configScroll?.trigger('update');
+            for (const scroll of [this.scroll, this.configScroll]) {
+                if (scroll && !scroll.hasClass('tp-native-scroll')) scroll.trigger('update');
+            }
         }
         window(kind, title, content, width) {
             const name = `TP_${kind}_${encodeURIComponent(this.e.worldConfig.getWorldName())}_${this.e.hero.d.id}`;
             this.e.windowsData.name[name] = name;
-            const wnd = this.e.windowManager.add({
+            const modern = typeof this.$.fn.addScrollBar !== 'function';
+            const sizes = WINDOW_SIZES[kind];
+            const sizeKey = `${this.key}:window-size:${kind}`;
+            const saved = modern ? this.env.get(sizeKey, 1) : 1;
+            let index = integer(saved, 0, sizes.length - 1) ? saved : 1;
+            let wnd;
+            const changeSize = () => {
+                if (!wnd || !this.context()) return;
+                index = (index + 1) % sizes.length;
+                wnd.$.attr('size-opt', index);
+                if (kind === 'BIND') wnd.changeSizeBy(sizes[index] - wnd.getActualWindowManageSize().w);
+                this.env.set(sizeKey, index);
+                this.fit();
+            };
+            wnd = this.e.windowManager.add({
                 nameWindow: name, title, content, type: this.e.windowsData.type.TRANSPARENT,
                 addClass: `tp-window tp-${kind.toLowerCase()}`,
                 manageOpacity: 3, manageShow: false,
                 managePosition: { position: this.e.windowsData.position.CENTER_OR_SAVE_IN_STORAGE },
                 manageCollapse: { defaultVal: false, callbackFn: () => this.fit() },
-                manageSize: { sizeArray: WINDOW_SIZES[kind].map(size => ({ w: kind === 'BIND' ? size : width, h: 'auto' })),
-                    options: { defaultSizeIndex: 1 }, callback: () => this.fit() },
+                manageSize: modern ? {
+                    w: kind === 'BIND' ? { min: sizes[0], max: sizes[2], default: sizes[index] } : { min: width, max: width, default: width },
+                    callback: () => this.fit()
+                } : {
+                    sizeArray: sizes.map(size => ({ w: kind === 'BIND' ? size : width, h: 'auto' })),
+                    options: { defaultSizeIndex: 1 }, callback: () => this.fit()
+                },
+                ...(modern ? { mobileMenu: [['Zmień rozmiar', changeSize]] } : {}),
                 ...(kind === 'PANEL' ? { widget: WIDGET, manageConfiguration: { fn: e => this.openConfig(e) } } : {}),
                 onclose: kind === 'BIND' ? () => this.closeCapture() : function () { this.hide(); },
                 onstopdrag: () => this.fit()
             });
+            if (modern) wnd.$.attr('size-opt', index);
             wnd.addToAlertLayer();
             this.windows.push(wnd);
             wnd.updateSizeWindow();
@@ -1164,7 +1190,10 @@
                     app = new App({ ...env, restart });
                     app.init();
                 } catch (error) {
-                    app?.destroy(); app = null;
+                    win.console.error('[Teleporty] Błąd inicjalizacji:', error);
+                    try { app?.destroy(); }
+                    catch (cleanupError) { win.console.error('[Teleporty] Błąd sprzątania:', cleanupError); }
+                    app = null;
                     win.message(error.message?.startsWith('Nieobsługiwana wersja zapisu') ? error.message :
                         'Teleporty nie mogą się uruchomić w tej wersji gry. Sprawdź aktualizację dodatku.', true);
                     stop();
@@ -1172,6 +1201,7 @@
                 return;
             }
             if (Date.now() >= deadline) {
+                win.console.warn('[Teleporty] Klient nie spełnił warunków inicjalizacji w ciągu 60 sekund.');
                 if (win.Engine?.allInit && typeof win.message === 'function')
                     win.message('Teleporty nie mogły się uruchomić. Odśwież grę lub sprawdź aktualizację dodatku.', true);
                 detach(); stop(); return;
