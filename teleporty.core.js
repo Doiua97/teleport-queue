@@ -323,7 +323,7 @@
             && e.items?.getItemById && e.heroEquipment?.getHItems && e.heroEquipment.sendUseRequest
             && e.items.getFetchPackageController && !Object.keys(e.items.getFetchPackageController()).length
             && win.API?.addCallbackToEvent && win.API.Templates?.get && win.jQuery?.fn?.pointerDraggable
-            && win.jQuery.fn.pointerDroppable && win.jQuery.fn.addScrollBar);
+            && win.jQuery.fn.pointerDroppable);
     }
 
     class App {
@@ -607,6 +607,10 @@
             return { control, input };
         }
         scrollBar(scroll) {
+            if (typeof scroll.addScrollBar !== 'function') {
+                scroll.addClass('tp-native-scroll');
+                return;
+            }
             scroll.addScrollBar({ track: true });
             this.clean.push(() => {
                 scroll.find('.handle').pointerDraggable('cancel').pointerDraggable('destroy');
@@ -614,8 +618,9 @@
             });
         }
         updateScroll() {
-            this.scroll?.trigger('update');
-            this.configScroll?.trigger('update');
+            for (const scroll of [this.scroll, this.configScroll]) {
+                if (scroll && !scroll.hasClass('tp-native-scroll')) scroll.trigger('update');
+            }
         }
         window(kind, title, content, width) {
             const name = `TP_${kind}_${encodeURIComponent(this.e.worldConfig.getWorldName())}_${this.e.hero.d.id}`;
@@ -1164,7 +1169,10 @@
                     app = new App({ ...env, restart });
                     app.init();
                 } catch (error) {
-                    app?.destroy(); app = null;
+                    win.console.error('[Teleporty] Błąd inicjalizacji:', error);
+                    try { app?.destroy(); }
+                    catch (cleanupError) { win.console.error('[Teleporty] Błąd sprzątania:', cleanupError); }
+                    app = null;
                     win.message(error.message?.startsWith('Nieobsługiwana wersja zapisu') ? error.message :
                         'Teleporty nie mogą się uruchomić w tej wersji gry. Sprawdź aktualizację dodatku.', true);
                     stop();
@@ -1172,6 +1180,7 @@
                 return;
             }
             if (Date.now() >= deadline) {
+                win.console.warn('[Teleporty] Klient nie spełnił warunków inicjalizacji w ciągu 60 sekund.');
                 if (win.Engine?.allInit && typeof win.message === 'function')
                     win.message('Teleporty nie mogły się uruchomić. Odśwież grę lub sprawdź aktualizację dodatku.', true);
                 detach(); stop(); return;
