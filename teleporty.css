@@ -25,6 +25,24 @@
 .tp-config[size-opt="0"] .tp-config-scroll { height: 260px; }
 .tp-config[size-opt="2"] .tp-config-scroll { height: 560px; }
 .tp-scroll > .scroll-pane, .tp-config-scroll > .scroll-pane { padding-right: 12px; box-sizing: border-box; }
+.tp-native-scroll > .scroll-pane {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding-right: 2px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--tp-border) var(--tp-background);
+}
+.tp-native-scroll > .scroll-pane::-webkit-scrollbar { display: block !important; width: 10px; }
+.tp-native-scroll > .scroll-pane::-webkit-scrollbar-track { background: var(--tp-background); }
+.tp-native-scroll > .scroll-pane::-webkit-scrollbar-thumb { background: var(--tp-border); border: 2px solid var(--tp-background); border-radius: 3px; }
+
 .tp-grid { display: grid; grid-template-columns: repeat(7, 36px); gap: 3px; justify-content: center; padding: 2px; }
 .tp-slot.tp-next { outline: 1px solid var(--tp-accent); outline-offset: -1px; }
 .tp-slot.tp-selected { box-shadow: 0 0 0 1px #eee inset; }
