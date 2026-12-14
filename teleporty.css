@@ -32,7 +32,7 @@
     height: 100% !important;
     max-height: 100% !important;
     min-height: 0;
-    overflow-x: hidden !important;
+    overflow-x: auto !important;
     overflow-y: auto !important;
     padding-right: 2px;
     overscroll-behavior: contain;
@@ -44,6 +44,7 @@
 .tp-native-scroll > .scroll-pane::-webkit-scrollbar-thumb { background: var(--tp-border); border: 2px solid var(--tp-background); border-radius: 3px; }
 
 .tp-grid { display: grid; grid-template-columns: repeat(7, 36px); gap: 3px; justify-content: center; padding: 2px; }
+.tp-native-scroll > .scroll-pane > .tp-grid { width: max-content; max-width: none; margin-inline: auto; }
 .tp-slot.tp-next { outline: 1px solid var(--tp-accent); outline-offset: -1px; }
 .tp-slot.tp-selected { box-shadow: 0 0 0 1px #eee inset; }
 .tp-slot .tp-icon .cooldown { display: none; }
@@ -51,11 +52,11 @@
 .tp-number { position: absolute; z-index: 2; top: 1px; left: 2px; font-size: 10px; line-height: 12px; color: #fff; text-shadow: 1px 1px #000, -1px -1px #000; pointer-events: none; }
 .tp-cooldown { position: absolute; bottom: 2px; left: 0; right: 0; z-index: 3; text-align: center; color: #ffe3a6; text-shadow: 1px 1px #000; pointer-events: none; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tp-count { margin-top: 6px; }
-.tp-start-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; margin-top: 7px; white-space: nowrap; }
+.tp-start-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 7px; white-space: nowrap; }
 .tp-start-row .tp-number-input { width: 40px; flex: 0 0 40px; }
 .tp-start-row .tp-button .label { padding: 0 4px; }
 .tp-start-row .tp-selection { margin-right: auto; }
-.tp-import-row { display: flex; gap: 5px; margin-top: 8px; }
+.tp-import-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .tp-import-row .tp-button .label { padding: 0 4px; }
 .tp-window .tp-number-input input.default { color: #fff; width: 100%; font-size: 12px; }
 .tp-summary { display: none; position: absolute; left: 154px; right: 28px; top: 0; color: #f0e6d6; font-size: 12px; line-height: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
